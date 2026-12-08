@@ -75,3 +75,29 @@ class ApiClient:
         except Exception as e:
             print("Erreur lors de la requête :", e)
             return None
+
+    def merge_songs(self, song: str, alias: str) -> bool:
+        payload = {
+            "song": song,
+            "alias": alias
+        }
+        try:
+            resp = http_post(f"{self.API_URL}/merge", json=payload, headers=self.API_HEADERS)
+            resp.raise_for_status()
+            return True
+        except HTTPError as err:
+            if err.response is not None and err.response.status_code != 404:
+                print(err.response.text)
+            return False
+        except Exception as e:
+            print("Erreur lors de la requête :", e)
+            return False
+
+    def is_song_exists(self, song: str) -> bool:
+        try:
+            resp = http_get(f"{self.API_URL}/is_song_exist/{parse.quote(song)}", headers=self.API_HEADERS)
+            resp.raise_for_status()
+            return True
+        except Exception as e:
+            print(e)
+            return False
