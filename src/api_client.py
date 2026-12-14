@@ -1,4 +1,3 @@
-from urllib import parse
 from os import getenv
 from requests import get as http_get, post as http_post, HTTPError
 
@@ -35,7 +34,7 @@ class ApiClient:
         try:
             resp = http_get(f"{self.API_URL}/rate", headers=self.API_HEADERS)
             resp.raise_for_status()
-            rates = resp.json().get("rates")
+            rates = resp.json().get("ranks")
             return rates
         except HTTPError as err:
             print(err.response.text)
@@ -59,11 +58,11 @@ class ApiClient:
             return None
 
     def get_next_song(self, current_song: str, last_song: str | None = None) -> str | None:
+        payload = { "current_song": current_song }
+        if last_song:
+            payload["last_song"] = last_song
         try:
-            if last_song is None:
-                resp = http_get(f"{self.API_URL}/next_song/{parse.quote(current_song)}", headers=self.API_HEADERS)
-            else:
-                resp = http_get(f"{self.API_URL}/next_song/{parse.quote(current_song)}/last_song/{parse.quote(last_song)}", headers=self.API_HEADERS)
+            resp = http_post(f"{self.API_URL}/next_song", json=payload, headers=self.API_HEADERS)
             resp.raise_for_status()
             if resp.status_code == 204:
                 return None
@@ -94,8 +93,9 @@ class ApiClient:
             return False
 
     def is_song_exists(self, song: str) -> bool:
+        payload = { "song": song }
         try:
-            resp = http_get(f"{self.API_URL}/is_song_exist/{parse.quote(song)}", headers=self.API_HEADERS)
+            resp = http_post(f"{self.API_URL}/is_song_exist", json=payload, headers=self.API_HEADERS)
             resp.raise_for_status()
             return True
         except Exception as e:
