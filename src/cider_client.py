@@ -54,10 +54,8 @@ class CiderClient:
             return False
 
     def search_song_id(self, query: str, storefront: str = "fr") -> str | None:
-        path = f"/v1/catalog/{storefront}/search?term={quote(query.replace(" - ", " "))}&types=songs&limit=5"
-        payload = {
-            "path": path
-        }
+        path = f"/v1/catalog/{storefront}/search?term={quote(query.replace(" - ", " "))}&types=songs&limit=1"
+        payload = { "path": path }
         try:
             resp = http_post(f"{self.CIDER_BASE_URL}/amapi/run-v3", json=payload, headers=self.CIDER_HEADERS)
             resp.raise_for_status()
@@ -69,3 +67,12 @@ class CiderClient:
         except Exception as e:
             print(f"Erreur recherche : {e}")
             return None
+
+    def skip_next(self) -> bool:
+        try:
+            resp = http_post(f"{self.CIDER_BASE_URL}/playback/next", headers=self.CIDER_HEADERS)
+            resp.raise_for_status()
+            return True
+        except Exception as e:
+            print(f"Skip error: {e}")
+            return False

@@ -57,16 +57,15 @@ class ApiClient:
             print(f"Erreur lors de la requête : {e}")
             return None
 
-    def get_next_song(self, current_song: str, last_song: str | None = None) -> str | None:
-        payload = { "current_song": current_song }
-        if last_song:
-            payload["last_song"] = last_song
+    def get_next_song(self, song: str) -> list[str] | None:
+        payload = { "song": song }
         try:
             resp = http_post(f"{self.API_URL}/next_song", json=payload, headers=self.API_HEADERS)
             resp.raise_for_status()
             if resp.status_code == 204:
                 return None
-            return resp.text[1:-1]
+            data = resp.json()
+            return data
         except HTTPError as err:
             if err.response is not None and err.response.status_code != 404:
                 print(err.response.text)
